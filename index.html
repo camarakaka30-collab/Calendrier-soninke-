@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendrier Soninké — Calculateur &amp; Explorateur</title>
+  <style>
+    :root {
+      --bg: #f6f3ec;
+      --card: #ffffff;
+      --ink: #1b1a17;
+      --muted: #5c574e;
+      --accent: #8f4312;
+      --accent-soft: #f6e7dc;
+      --season-bg: #e9f2e6;
+      --season-ink: #24471d;
+      --border: #dfd9ce;
+      --shadow: 0 6px 24px rgba(27, 26, 23, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 1.65rem;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.98rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      flex: 1 1 180px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #e6cbb6;
+    }
+
+    .result-card {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .result-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--season-bg);
+      color: var(--season-ink);
+    }
+
+    .pill.neutral {
+      background: #efeae0;
+      color: var(--muted);
+    }
+
+    .resume-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .date-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .date-item {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .date-main {
+      font-weight: 600;
+    }
+
+    .date-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .error-msg {
+      color: #9e1b1b;
+      background: #fdecec;
+      border: 1px solid #f5c2c2;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 12px 0 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">Calendrier Soninké • Calcul dynamique</div>
+      <h1>Calendrier Soninké</h1>
+      <p class="subtitle">
+        12 mois, 5 saisons et calcul instantané de n'importe quelle année grégorienne (y compris 2026, 2028 ou 50000).
+      </p>
+    </header>
+
+    <section class="panel" aria-labelledby="titre-date-precise">
+      <h2 id="titre-date-precise">1. Convertir une date précise</h2>
+      <div class="controls-grid">
+        <div>
+          <label for="input-annee">Année (≥ 1)</label>
+          <input id="input-annee" type="number" min="1" step="1" value="2026" />
+        </div>
+        <div>
+          <label for="select-mois">Mois (Xaso)</label>
+          <select id="select-mois"></select>
+        </div>
+        <div>
+          <label for="input-jour">Jour (Koota)</label>
+          <input id="input-jour" type="number" min="1" max="31" step="1" value="1" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-convertir" class="btn-primary" type="button">Afficher la date en soninké</button>
+        <button id="btn-exemple-50000" class="btn-secondary" type="button">Tester 1er Sooma 50000</button>
+      </div>
+      <div id="erreur-date" class="error-msg" role="alert"></div>
+
+      <div id="carte-resultat" class="result-card">
+        <div id="resultat-titre" class="result-title"></div>
+        <div id="resultat-fr" class="date-sub"></div>
+        <div class="meta-pills">
+          <span id="pill-saison" class="pill"></span>
+          <span id="pill-bissextile" class="pill neutral"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="titre-annee-complete">
+      <h2 id="titre-annee-complete">2. Explorer une année complète</h2>
+      <div class="resume-bar">
+        <span id="texte-resume-annee"></span>
+        <span id="texte-pagination"></span>
+      </div>
+      <ul id="liste-jours" class="date-list"></ul>
+      <div class="btn-row" style="margin-top: 14px;">
+        <button id="btn-precedent" class="btn-secondary" type="button">50 jours précédents</button>
+        <button id="btn-suivant" class="btn-primary" type="button">50 jours suivants</button>
+      </div>
+    </section>
+
+    <footer>
+      Calcul proleptique du calendrier grégorien aligné sur les 12 mois et 5 saisons du calendrier soninké.
+    </footer>
+  </div>
+
+  <script>
+    const JOURS_SONINKE = [
+      { index: 0, soninke: "Tunka koota", fr: "Dimanche" },
+      { index: 1, soninke: "Tuuma koota", fr: "Lundi" },
+      { index: 2, soninke: "Gango koota", fr: "Mardi" },
+      { index: 3, soninke: "Wande koota", fr: "Mercredi" },
+      { index: 4, soninke: "Xaɲa koota",  fr: "Jeudi" },
+      { index: 5, soninke: "Ar na koota", fr: "Vendredi" },
+      { index: 6, soninke: "Tangi koota", fr: "Samedi" }
+    ];
+
+    const MOIS_SONINKE = [
+      { num: 1,  soninke: "Sooma",     fr: "Janvier",   jours: 31 },
+      { num: 2,  soninke: "Joona",     fr: "Février",   jours: 28 },
+      { num: 3,  soninke: "Maari",     fr: "Mars",      jours: 31 },
+      { num: 4,  soninke: "Birelli",   fr: "Avril",     jours: 30 },
+      { num: 5,  soninke: "Birero",    fr: "Mai",       jours: 31 },
+      { num: 6,  soninke: "Jowoye",    fr: "Juin",      jours: 30 },
+      { num: 7,  soninke: "Jowoyelli", fr: "Juillet",   jours: 31 },
+      { num: 8,  soninke: "Juxa",      fr: "Août",      jours: 31 },
+      { num: 9,  soninke: "Wura",      fr: "Septembre", jours: 30 },
+      { num: 10, soninke: "Kankuti",   fr: "Octobre",   jours: 31 },
+      { num: 11, soninke: "Nafabire",  fr: "Novembre",  jours: 30 },
+      { num: 12, soninke: "Dagabire",  fr: "Décembre",  jours: 31 }
+    ];
+
+    // Saisons soninké associées au mois et au quantième (alignement sur le cycle annuel)
+    function getSaisonSoninke(mois, jour) {
+      if (mois === 12 || mois === 1 || mois === 2) {
+        return "Mulle (Saison froide)";
+      }
+      if (mois >= 3 && mois <= 5) {
+        return "Kiineye (Saison sèche et chaude)";
+      }
+      if (mois === 6) {
+        return jour <= 20 ? "Kiineye (Saison sèche et chaude)" : "Kandara (Transition avant les pluies)";
+      }
+      if (mois === 7 || mois === 8 || mois === 9) {
+        return "Xaaxo (Saison des pluies)";
+      }
+      if (mois === 10) {
+        return jour <= 15 ? "Xaaxo (Saison des pluies)" : "Kawle (Fin des pluies / Récoltes)";
+      }
+      // mois === 11
+      return jour <= 15 ? "Kawle (Fin des pluies / Récoltes)" : "Mulle (Saison froide)";
+    }
+
+    function estBissextile(annee) {
+      return (annee % 4 === 0 && annee % 100 !== 0) || (annee % 400 === 0);
+    }
+
+    function joursDansMois(annee, mois) {
+      const info = MOIS_SONINKE[mois - 1];
+      if (!info) return 0;
+      if (mois === 2 && estBissextile(annee)) return 29;
+      return info.jours;
+    }
+
+    // 0 = Dimanche ... 6 = Samedi pour toute année grégorienne >= 1
+    function getJourSemaine(annee, mois, jour) {
+      const t = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
+      const y = mois < 3 ? annee - 1 : annee;
+      const idx = (
+        y +
+        Math.floor(y / 4) -
+        Math.floor(y / 100) +
+        Math.floor(y / 400) +
+        t[mois - 1] +
+        jour
+      ) % 7;
+      return JOURS_SONINKE[(idx + 7) % 7];
+    }
+
+    function formaterDateSoninke(annee, mois, jour) {
+      const bissextile = estBissextile(annee);
+      const maxJour = joursDansMois(annee, mois);
+      const infoMois = MOIS_SONINKE[mois - 1];
+
+      if (!infoMois || jour < 1 || jour > maxJour) {
+        return null;
+      }
+
+      const jourSemaine = getJourSemaine(annee, mois, jour);
+      const saison = getSaisonSoninke(mois, jour);
+      const titre = `${jourSemaine.soninke} ${infoMois.soninke} ${jour}/ ${annee}`;
+
+      return {
+        annee,
+        mois,
+        jour,
+        moisSoninke: infoMois.soninke,
+        moisFr: infoMois.fr,
+        jourSoninke: jourSemaine.soninke,
+        jourFr: jourSemaine.fr,
+        saison,
+        bissextile,
+        titre,
+        descriptionFr: `${jourSemaine.fr} ${jour} ${infoMois.fr} ${annee} (${infoMois.soninke} ${jour})`
+      };
+    }
+
+    function genererDatesAnnee(annee) {
+      const dates = [];
+      for (let m = 1; m <= 12; m++) {
+        const nbJours = joursDansMois(annee, m);
+        for (let j = 1; j <= nbJours; j++) {
+          dates.push(formaterDateSoninke(annee, m, j));
+        }
+      }
+      return dates;
+    }
+
+    // Références UI
+    const selectMois = document.getElementById("select-mois");
+    const inputAnnee = document.getElementById("input-annee");
+    const inputJour = document.getElementById("input-jour");
+    const btnConvertir = document.getElementById("btn-convertir");
+    const btnExemple50000 = document.getElementById("btn-exemple-50000");
+    const erreurDate = document.getElementById("erreur-date");
+    const resultatTitre = document.getElementById("resultat-titre");
+    const resultatFr = document.getElementById("resultat-fr");
+    const pillSaison = document.getElementById("pill-saison");
+    const pillBissextile = document.getElementById("pill-bissextile");
+    const texteResumeAnnee = document.getElementById("texte-resume-annee");
+    const textePagination = document.getElementById("texte-pagination");
+    const listeJours = document.getElementById("liste-jours");
+    const btnPrecedent = document.getElementById("btn-precedent");
+    const btnSuivant = document.getElementById("btn-suivant");
+
+    MOIS_SONINKE.forEach((m) => {
+      const opt = document.createElement("option");
+      opt.value = String(m.num);
+      opt.textContent = `${m.num}. ${m.soninke} (${m.fr})`;
+      selectMois.appendChild(opt);
+    });
+    selectMois.value = "12";
+
+    let anneeCourante = 2026;
+    let datesAnneeCourante = genererDatesAnnee(anneeCourante);
+    let offsetListe = 0;
+    const TAILLE_PAGE = 50;
+
+    function afficherErreur(message) {
+      erreurDate.textContent = message;
+      erreurDate.style.display = message ? "block" : "none";
+    }
+
+    function mettreAJourListeAnnee(annee, nouvelOffset = 0) {
+      anneeCourante = annee;
+      datesAnneeCourante = genererDatesAnnee(annee);
+      const total = datesAnneeCourante.length;
+      offsetListe = Math.max(0, Math.min(nouvelOffset, Math.max(0, total - TAILLE_PAGE)));
+
+      const fin = Math.min(offsetListe + TAILLE_PAGE, total);
+      texteResumeAnnee.textContent = `Année ${annee} : ${total} jours (${estBissextile(annee) ? "bissextile" : "normale"})`;
+      textePagination.textContent = `Jours ${offsetListe + 1} à ${fin} sur ${total}`;
+
+      listeJours.innerHTML = "";
+      datesAnneeCourante.slice(offsetListe, fin).forEach((d) => {
+        const li = document.createElement("li");
+        li.className = "date-item";
+        li.innerHTML = `
+          <div>
+            <div class="date-main">${d.titre}</div>
+            <div class="date-sub">${d.descriptionFr}</div>
+          </div>
+          <span class="pill">${d.saison}</span>
+        `;
+        listeJours.appendChild(li);
+      });
+
+      btnPrecedent.disabled = offsetListe <= 0;
+      btnSuivant.disabled = fin >= total;
+    }
+
+    function convertirEtAfficher() {
+      const annee = parseInt(inputAnnee.value, 10);
+      const mois = parseInt(selectMois.value, 10);
+      const jour = parseInt(inputJour.value, 10);
+
+      if (!Number.isFinite(annee) || annee < 1) {
+        afficherErreur("Veuillez saisir une année supérieure ou égale à 1.");
+        return;
+      }
+
+      const maxJ = joursDansMois(annee, mois);
+      if (!Number.isFinite(jour) || jour < 1 || jour > maxJ) {
+        afficherErreur(`Le mois sélectionné compte ${maxJ} jours en ${annee}. Choisissez un jour entre 1 et ${maxJ}.`);
+        return;
+      }
+
+      afficherErreur("");
+      const data = formaterDateSoninke(annee, mois, jour);
+      resultatTitre.textContent = data.titre;
+      resultatFr.textContent = data.descriptionFr;
+      pillSaison.textContent = data.saison;
+      pillBissextile.textContent = data.bissextile ? "Année bissextile (366 jours)" : "Année normale (365 jours)";
+
+      mettreAJourListeAnnee(annee, 0);
+    }
+
+    btnConvertir.addEventListener("click", convertirEtAfficher);
+
+    btnExemple50000.addEventListener("click", () => {
+      inputAnnee.value = "50000";
+      selectMois.value = "1";
+      inputJour.value = "1";
+      convertirEtAfficher();
+    });
+
+    btnPrecedent.addEventListener("click", () => {
+      mettreAJourListeAnnee(anneeCourante, offsetListe - TAILLE_PAGE);
+    });
+
+    btnSuivant.addEventListener("click", () => {
+      mettreAJourListeAnnee(anneeCourante, offsetListe + TAILLE_PAGE);
+    });
+
+    // Affichage initial : 1er Dagabire 2026
+    convertirEtAfficher();
+  </script>
+</body>
+</html>
